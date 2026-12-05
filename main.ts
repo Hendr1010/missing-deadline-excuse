@@ -43,9 +43,15 @@ if (LINE !== LINE.trim()) {
 if (!/[.!?]$/.test(LINE)) {
   throw new Error("line must end with sentence punctuation");
 }
+if (!/\bsnapshot\b/.test(LINE)) {
+  throw new Error("line must contain the word 'snapshot' — the fresh angle this entry is built on");
+}
 if ((LINE.match(/\./g) || []).length !== 1) {
   throw new Error("line must be exactly one sentence");
 }
+// Word count is derived from the line itself (split on whitespace), never
+// from a hardcoded number, so a future edit to the wording cannot silently
+// drift the count the guard checks.
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
