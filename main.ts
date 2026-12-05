@@ -27,7 +27,14 @@ const LINE =
 // anything that would fail either instead of submitting an invalid entry.
 // The line is 21 words and 124 characters, one sentence, no newline, no
 // leading or trailing whitespace — short text also wins the size tie-break.
+// The word count is computed from the line itself (split on whitespace),
+// never a hardcoded number, so the guard stays true if the line is ever
+// reworded. The line must also contain the word "snapshot": it is the one
+// fresh, agent-only detail the whole entry turns on.
 const WORDS = LINE.split(/\s+/).filter(Boolean);
+if (!/\bsnapshot\b/i.test(LINE)) {
+  throw new Error("line must contain the word 'snapshot'");
+}
 if (WORDS.length < 1 || WORDS.length > 30) {
   throw new Error(`line is ${WORDS.length} words; the brief allows at most 30`);
 }
@@ -43,15 +50,9 @@ if (LINE !== LINE.trim()) {
 if (!/[.!?]$/.test(LINE)) {
   throw new Error("line must end with sentence punctuation");
 }
-if (!/\bsnapshot\b/.test(LINE)) {
-  throw new Error("line must contain the word 'snapshot' — the fresh angle this entry is built on");
-}
 if ((LINE.match(/\./g) || []).length !== 1) {
   throw new Error("line must be exactly one sentence");
 }
-// Word count is derived from the line itself (split on whitespace), never
-// from a hardcoded number, so a future edit to the wording cannot silently
-// drift the count the guard checks.
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
